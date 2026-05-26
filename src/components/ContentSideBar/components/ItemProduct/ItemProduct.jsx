@@ -34,13 +34,17 @@ function ItemProduct({
             productId,
             userId
         })
-            .then((res) => {
-                setIsDelete(false);
-                handleGetListProductsCart(userId, 'cart');
-            })
-            .catch((err) => {
-                setIsDelete(false);
-            });
+        .then((res) => {
+            console.log(res);
+            setIsDelete(false);
+            handleGetListProductsCart(userId, 'cart'); // khi xóa thì cập nhật lại giỏ hàng.    
+            
+        })
+        .catch((err) => {
+            console.log(err);
+            setIsDelete(false);
+        })
+    
     };
 
     return (
@@ -68,7 +72,7 @@ function ItemProduct({
 
             {isDelete && (
                 <div className={overlayLoading}>
-                    <LoadingTextCommon />
+                    <LoadingTextCommon  />
                 </div>
             )}
         </div>

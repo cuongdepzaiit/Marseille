@@ -38,6 +38,7 @@ function ListProducts() {
                                 />
                             ))}
                         </div>
+                        
                         {products.length < total && (
                             <div
                                 style={{
@@ -57,6 +58,7 @@ function ListProducts() {
                                 />
                             </div>
                         )}
+
                     </>
                 )}
             </MainLayout>

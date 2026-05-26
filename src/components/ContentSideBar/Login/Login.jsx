@@ -15,6 +15,7 @@ function Login() {
     const { container, title, boxRememberMe, lostPw } = styles;
     const [isRegister, setIsRegister] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [isForgotPassword, setIsForgotPassword] = useState(false);
     const { toast } = useContext(ToastContext);
     const { setIsOpen, handleGetListProductsCart } = useContext(SideBarContext);
     const { setUserId } = useContext(StoreContext);
@@ -38,6 +39,7 @@ function Login() {
         }),
 
         onSubmit: async (values) => {
+            console.log(values);
             if (isLoading) return;
 
             const { email: username, password } = values;
@@ -75,6 +77,40 @@ function Login() {
                     });
             }
         }
+        
+        
+    });
+
+    const forgotPasswordFormik = useFormik({
+        initialValues: {
+            email: ''
+        },
+        validationSchema: Yup.object({
+            email: Yup.string()
+                .email('Invalid email')
+                .required('Email is required')
+        }),
+        onSubmit: async (values) => {
+            if (isLoading) return;
+            setIsLoading(true);
+            try {
+                // Đây là nơi bạn sẽ gọi API để yêu cầu đặt lại mật khẩu
+                // Ví dụ: await requestPasswordResetAPI(values.email);
+                console.log('Requesting password reset for:', values.email);
+                toast.success(
+                    'If an account with that email exists, a password reset link has been sent.'
+                );
+                setIsForgotPassword(false); // Quay lại màn hình đăng nhập hoặc hiển thị thông báo thành công
+                forgotPasswordFormik.resetForm();
+            } catch (error) {
+                toast.error(
+                    error.response?.data?.message ||
+                        'Failed to send password reset email. Please try again.'
+                );
+            } finally {
+                setIsLoading(false);
+            }
+        }
     });
 
     const handleToggle = () => {
@@ -82,11 +118,54 @@ function Login() {
         formik.resetForm();
     };
 
+    const handleLostPasswordClick = () => {
+        setIsForgotPassword(true);
+        setIsRegister(false); // Đảm bảo không ở chế độ đăng ký
+        formik.resetForm(); // Reset form đăng nhập/đăng ký chính
+    };
+
+    if (isForgotPassword) {
+        return (
+            <div className={container}>
+                <div className={title}>RESET YOUR PASSWORD</div>
+                <p style={{ margin: '10px 0 20px', fontSize: '14px', color: '#555', textAlign: 'center' }}>
+                    Enter your email address and we'll send you a link to reset your password.
+                </p>
+                <form onSubmit={forgotPasswordFormik.handleSubmit}>
+                    <InputCommon
+                        id='email'
+                        name='email' // Quan trọng cho Formik
+                        label='Email address'
+                        type='text'
+                        isRequired
+                        formik={forgotPasswordFormik}
+                    />
+                    <Button
+                        content={isLoading ? 'SENDING...' : 'SEND RESET LINK'}
+                        type='submit'
+                        disabled={isLoading}
+                        style={{ marginTop: '20px', width: '100%' }}
+                    />
+                </form>
+                <Button
+                    content={'Back to Login'}
+                    isPriamry={false}
+                    style={{ marginTop: '15px', width: '100%' }}
+                    onClick={() => {
+                        setIsForgotPassword(false);
+                        forgotPasswordFormik.resetForm();
+                    }}
+                />
+            </div>
+        );
+    }
+
     return (
         <div className={container}>
             <div className={title}>{isRegister ? 'SIGN UP' : 'SIGN IN'}</div>
 
-            <form onSubmit={formik.handleSubmit}>
+            <form 
+            onSubmit={formik.handleSubmit}>
                 <InputCommon
                     id='email'
                     label='Email'
@@ -143,7 +222,11 @@ function Login() {
                 onClick={handleToggle}
             />
 
-            {!isRegister && <div className={lostPw}>Lost your password?</div>}
+            {!isRegister && (
+                <div className={lostPw} onClick={handleLostPasswordClick} style={{cursor: 'pointer'}}>
+                    Lost your password?
+                </div>
+            )}
         </div>
     );
 }

@@ -5,14 +5,14 @@ const addProductToCart = async (data) => {
 };
 
 const getCart = async (userId) => {
-    return await axiosClient.get(`/cart/${userId}`);
+    return await axiosClient.get(`/cart/${userId}`); // lấy sản phẩm của người dùng  có userID là người dùng nào
 };
 
 const deleteItem = async (body) => {
     return await axiosClient.delete(`/cart/deleteItem`, {
         data: body
-    });
-};
+    })
+}
 
 const deleteCart = async (body) => {
     return await axiosClient.delete(`/cart/delete`, {

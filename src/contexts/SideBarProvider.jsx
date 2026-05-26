@@ -43,9 +43,9 @@ export const SidebarProvider = ({ children }) => {
         setDetailProduct
     };
 
-    useEffect(() => {
+    useEffect (() =>{
         handleGetListProductsCart(userId, 'cart');
-    }, []);
+    },[])
 
     return (
         <SideBarContext.Provider value={value}>

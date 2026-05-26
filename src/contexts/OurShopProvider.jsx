@@ -38,7 +38,6 @@ export const OurShopProvider = ({ children }) => {
         };
 
         setIsLoadMore(true);
-
         getProducts(query)
             .then((res) => {
                 setProducts((prev) => {

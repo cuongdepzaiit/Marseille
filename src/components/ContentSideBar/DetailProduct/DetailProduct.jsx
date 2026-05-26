@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { SideBarContext } from '@/contexts/SideBarProvider';
 import styles from './styles.module.scss';
 import SliderCommon from '@components/SliderCommon/SliderCommon';
@@ -9,6 +9,9 @@ import { TfiReload } from 'react-icons/tfi';
 import { CiHeart } from 'react-icons/ci';
 import { FaXTwitter } from 'react-icons/fa6';
 import { FaFacebookF } from 'react-icons/fa';
+import cls from 'classnames';
+import { use } from 'react';
+import { addProductToCart } from '@/apis/cartService';
 
 function DetailProduct() {
     const {
@@ -24,10 +27,16 @@ function DetailProduct() {
         line,
         or,
         boxAddOther,
-        boxFooter
+        boxFooter,
+        isActive,
+
     } = styles;
 
-    const { detailProduct } = useContext(SideBarContext);
+
+    const { detailProduct, userId, setType, handleGetListProductsCart, setIsLoading, setIsOpen } = useContext(SideBarContext);
+    const [chooseSize, setChooseSize] = useState('');
+    const [quantity, setQuantity] = useState(1);
+
 
     const showOptions = [
         { label: '1', value: '1' },
@@ -38,6 +47,44 @@ function DetailProduct() {
         { label: '6', value: '6' },
         { label: '7', value: '7' }
     ];
+    const handleChooseSize = (value) => {
+
+        setChooseSize(value);
+    };
+    console.log(chooseSize);
+    const handleClear = () => {
+        setChooseSize('');
+    }
+    const handlGetQuantity = (value) => {
+        setQuantity(value);
+
+    }
+    const handleAddToCart = () => {
+        const data = {
+            userId,
+            productId: detailProduct._id,
+            quantity,
+            size: chooseSize,
+            isMultiple: true
+        }
+        setIsLoading(true);
+        setIsOpen(false);
+        addProductToCart(data)
+            .then((res) => {
+                setIsOpen(true)
+                setType('cart');
+                handleGetListProductsCart(userId, 'cart');
+                // setIsLoading(false);
+
+
+
+            }).catch((err) => {
+                console.log(err);
+                setIsLoading(false);
+            })
+        console.log(data);
+    }
+
 
     return (
         <div className={container}>
@@ -47,17 +94,33 @@ function DetailProduct() {
             <div className={price}>${detailProduct.price}</div>
             <div className={des}>{detailProduct.description}</div>
 
-            <div className={label}>Size</div>
+            <div className={label}>Size {chooseSize}</div>
             <div className={boxSize}>
                 {detailProduct.size.map((item, index) => (
-                    <div className={size} key={index}>
+                    <div className={cls(size, {
+                        [isActive]: item.name === chooseSize
+                    })}
+                        key={index} onClick={() => handleChooseSize(item.name)}>
                         {item.name}
                     </div>
                 ))}
             </div>
+            {chooseSize && <div
+                style={{
+                    color: '#222222',
+                    cursor: 'pointer',
+                    fontSize: '12px',
+                    marginTop: '15px',
+
+                }}
+                onClick={handleClear}>clear</div>}
 
             <div className={boxAddToCart}>
-                <SelectBox options={showOptions} type='show' />
+                <SelectBox
+                    options={showOptions} type='show'
+                    defaultValue={quantity}
+                    getValue={handlGetQuantity}
+                />
 
                 <div>
                     <Button
@@ -66,6 +129,7 @@ function DetailProduct() {
                                 <PiShoppingCartThin /> ADD TO CART
                             </div>
                         }
+                        onClick={handleAddToCart}
                     />
                 </div>
             </div>
@@ -103,11 +167,15 @@ function DetailProduct() {
             <div className={boxFooter}>
                 Estimated delivery: <span>3 - 5 days</span>
             </div>
-            <div className={boxFooter}>
+            <div className={boxFooter} >
                 Share:{' '}
                 <span>
-                    <FaXTwitter />
-                    <FaFacebookF />
+                    <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
+                        <FaXTwitter style={{ color: '#222222' }} />
+                    </a>
+                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
+                        <FaFacebookF style={{ color: '#222222', marginLeft: '10px' }} />
+                    </a>
                 </span>
             </div>
         </div>

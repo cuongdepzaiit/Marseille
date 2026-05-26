@@ -68,6 +68,7 @@ function Cart() {
                                         skuProduct={item.sku}
                                         sizeProduct={item.size}
                                         quantity={item.quantity}
+                                        //hai thằng này để xóa sản phẩm trong Cart
                                         productId={item.productId}
                                         userId={item.userId}
                                     />
@@ -79,7 +80,7 @@ function Cart() {
                     <div>
                         <div className={total}>
                             <p>SUBTOTAL:</p>
-                            <p className={price}>${subTotal}</p>
+                            <p className={price}>${subTotal.toFixed(2)}</p>
                         </div>
 
                         <div className={boxBtn}>

@@ -3,7 +3,7 @@ import CountdownTimer from '@components/CountdownTimer/CountdownTimer';
 import Button from '@components/Button/Button';
 function CountdownBanner() {
     const { container, containerTimmer, title, boxBtn } = styles;
-    const targetDate = '2025-12-31T00:00:00';
+    const targetDate = '2025-01-29T00:00:00';
     return (
         <div className={container}>
             <div className={containerTimmer}>

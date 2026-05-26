@@ -65,7 +65,6 @@ function ProductItem({
 
             return;
         }
-
         if (!sizeChoose) {
             toast.warning('Please choose size!');
             return;
@@ -79,6 +78,7 @@ function ProductItem({
         };
 
         setIsLoading(true);
+
         addProductToCart(data)
             .then((res) => {
                 setIsOpen(true);
@@ -90,6 +90,8 @@ function ProductItem({
                 toast.error('Add Product to cart failed!');
                 setIsLoading(false);
             });
+            
+            
     };
 
     const handleShowDetailProductSideBar = () => {
